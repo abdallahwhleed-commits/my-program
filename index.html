@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22c55e">
+<title>استمارة طلبية الأدوية - ردهة الباطنية</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
+<style id="page-style">@page { size: A4 landscape; margin: 0; }</style>
+<style>
+  :root{
+    --bg:#eefbf2; --card:#fff; --ink:#123528; --muted:#5f7a6d; --line:#d3eedc; --soft:#f3fcf6;
+    --pri:#16a34a; --pri-d:#166534; --pri-l:#dcfce7;
+    --teal:#0d9488; --blue:#2563eb; --green:#16a34a; --violet:#7c3aed; --amber:#f59e0b; --rose:#e11d48;
+    --danger:#dc2626; --ok:#15803d;
+    --radius:16px; --shadow:0 6px 22px rgba(22,101,52,.08);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{
+    margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);font-size:15px;
+    background:
+      radial-gradient(circle at 100% 0,rgba(74,222,128,.22),transparent 42%),
+      radial-gradient(circle at 0 100%,rgba(250,204,21,.12),transparent 45%),
+      radial-gradient(circle at 0 30%,rgba(56,189,248,.08),transparent 35%),
+      var(--bg);
+    min-height:100vh;
+  }
+  button,input,select{font-family:inherit;font-size:14px}
+  svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- top bar ---------- */
+  .app-bar{
+    background:linear-gradient(120deg,#15803d 0%,#22c55e 55%,#6ee7a0 100%);
+    color:#fff;padding:12px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+    position:sticky;top:0;z-index:30;box-shadow:0 6px 22px rgba(21,128,61,.28);
+    border-radius:0 0 22px 22px
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  .logo svg{width:30px;height:30px}
+  .brand h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+  .brand h1 small{display:block;font-size:12px;opacity:.85;font-weight:400;margin-top:2px}
+  nav{display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.18);padding:5px;border-radius:14px}
+  nav button{display:flex;align-items:center;gap:7px;background:transparent;border:none;color:#f0fdf4;padding:8px 14px;border-radius:11px;cursor:pointer;transition:.15s;font-weight:600}
+  nav button:hover{background:rgba(255,255,255,.2)}
+  nav button.active{background:#fff;color:var(--pri-d);font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+  nav button[data-tab="patients"].active{color:#15803d}
+  nav button[data-tab="form"].active{color:#2563eb}
+  nav button[data-tab="summary"].active{color:#d97706}
+  nav button[data-tab="drugs"].active{color:#7c3aed}
+  .order-info{margin-inline-start:auto;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.2);padding:6px 10px;border-radius:14px}
+  .order-info .field label{font-size:12px;color:#f0fdf4}
+  .order-info select,.order-info input{border:none;border-radius:8px;padding:6px 8px;color:var(--ink)}
+
+  main{padding:22px;max-width:1440px;margin:0 auto}
+  .tab{display:none;animation:fade .25s ease}
+  .tab.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- generic ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .card-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:16px;color:var(--ink)}
+  .badge-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+  .bg-teal{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+  .bg-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+  .bg-green{background:linear-gradient(135deg,#22c55e,#15803d)}
+  .bg-violet{background:linear-gradient(135deg,#a78bfa,#6d28d9)}
+  .bg-amber{background:linear-gradient(135deg,#fbbf24,#d97706)}
+  .bg-rose{background:linear-gradient(135deg,#fb7185,#be123c)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12px;color:var(--muted);font-weight:600}
+  input[type=text],input[type=number],input[type=date],select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;min-width:0;transition:.15s}
+  input:focus,select:focus{outline:3px solid var(--pri-l);border-color:var(--pri)}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:12px;padding:9px 16px;cursor:pointer;
+    background:linear-gradient(135deg,#34d399,#16a34a);color:#fff;font-weight:700;transition:.15s;white-space:nowrap;
+    box-shadow:0 4px 12px rgba(22,163,74,.28);text-shadow:0 1px 1px rgba(0,0,0,.12)}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.06) saturate(1.1);box-shadow:0 7px 18px rgba(22,163,74,.34)}
+  .btn:active{transform:translateY(1px);filter:brightness(.97)}
+  .btn.ghost{background:#fff;color:var(--pri-d);border:1.5px solid #bbf7d0;box-shadow:0 2px 6px rgba(22,101,52,.08);text-shadow:none}
+  .btn.ghost:hover{background:#f0fdf4}
+  .btn.danger{background:#fff5f5;color:var(--danger);border:1.5px solid #fecaca;box-shadow:0 2px 6px rgba(220,38,38,.08);text-shadow:none}
+  .btn.danger:hover{background:#fee2e2}
+  .btn.green{background:linear-gradient(135deg,#4ade80,#16a34a)}
+  .btn.rose{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 4px 12px rgba(225,29,72,.28)}
+  .btn.blue{background:linear-gradient(135deg,#60a5fa,#2563eb);box-shadow:0 4px 12px rgba(37,99,235,.28)}
+  .btn.amber{background:linear-gradient(135deg,#fcd34d,#f59e0b 55%,#ea580c);box-shadow:0 4px 12px rgba(234,88,12,.26)}
+  .btn.violet{background:linear-gradient(135deg,#c084fc,#7c3aed);box-shadow:0 4px 12px rgba(124,58,237,.28)}
+  .btn.teal{background:linear-gradient(135deg,#5eead4,#0d9488);box-shadow:0 4px 12px rgba(13,148,136,.28)}
+  .btn.orange{background:linear-gradient(135deg,#fdba74,#f97316);box-shadow:0 4px 12px rgba(249,115,22,.28)}
+  .btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+  .btn.icon{padding:5px 7px}
+  .btn svg.i{width:16px;height:16px}
+  .msg{font-size:13px;margin-top:8px;min-height:18px}
+  .msg.err{color:var(--danger)} .msg.ok{color:var(--ok)}
+  .empty{color:var(--muted);text-align:center;padding:34px 20px}
+  .empty svg{width:46px;height:46px;stroke:#b8c6d6;display:block;margin:0 auto 8px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+  .toolbar .spacer{flex:1}
+  .chip{display:inline-flex;align-items:center;gap:5px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:20px;padding:2px 9px;font-size:12px;margin:2px 0 2px 4px}
+  .chip button{border:none;background:none;color:inherit;cursor:pointer;padding:0;font-size:13px;line-height:1}
+  .chip.blue{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .stat::after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:currentColor;opacity:.07}
+  .stat .badge-ic{width:44px;height:44px;border-radius:12px}
+  .stat b{display:block;font-size:24px;line-height:1.1}
+  .stat span{font-size:13px;color:var(--muted)}
+
+  /* patients */
+  .patients{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
+  .patient{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.15s}
+  .patient::before{content:"";display:block;height:5px;background:linear-gradient(90deg,#22c55e,#facc15,#38bdf8,#a78bfa)}
+  .patient:hover{box-shadow:0 10px 28px rgba(22,101,52,.14);transform:translateY(-2px)}
+  .patient-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(180deg,#f0fdf4,#fff)}
+  .avatar{min-width:46px;height:46px;padding:0 6px;border-radius:14px;background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:0 3px 10px rgba(22,163,74,.32)}
+  .tag-manual{display:inline-block;font-size:10.5px;font-weight:700;color:#6d28d9;background:#f3e8ff;border:1px solid #ddd6fe;border-radius:20px;padding:0 7px;margin-inline-start:6px;vertical-align:middle}
+  .patient-head .name{font-weight:700;font-size:16px}
+  .patient-head .sub{font-size:12px;color:var(--muted)}
+  .patient-head .grow{flex:1}
+  .patient-body{padding:4px 14px 14px}
+  table.meds{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+  table.meds th,table.meds td{border-bottom:1px dashed #e3e9f0;padding:7px 4px;text-align:right;vertical-align:middle}
+  table.meds th{color:var(--muted);font-weight:600;font-size:12px}
+  table.meds td.q{width:70px;text-align:center}
+  table.meds td.q b{display:inline-block;min-width:34px;background:var(--pri-l);color:var(--pri-d);border-radius:7px;padding:2px 8px}
+  .add-med{display:flex;gap:6px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:8px}
+  .add-med select{flex:1;min-width:170px}
+  .add-med .qty{width:80px}
+  .hint{font-size:12px;color:#9a3412;margin-top:6px;min-height:16px}
+
+  /* ---------- printable sheet ---------- */
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+  .sheet-head{display:grid;grid-template-columns:74px 1fr 190px;align-items:center;gap:12px;border:2px solid var(--pri);border-radius:12px;padding:10px 14px;margin-bottom:14px;background:linear-gradient(180deg,#f0fdf4,#fff)}
+  .sheet-head .emblem{width:62px;height:62px;border-radius:50%;border:2px solid var(--pri);display:grid;place-items:center;background:#fff}
+  .sheet-head .emblem svg{width:38px;height:38px}
+  .sheet-head .titles{text-align:center}
+  .sheet-head .hosp{font-size:22px;font-weight:800;color:var(--pri-d)}
+  .sheet-head .title{display:inline-block;font-size:16px;font-weight:700;margin-top:6px;background:var(--pri);color:#fff;padding:4px 18px;border-radius:20px}
+  .sheet-head .meta{font-size:14px;line-height:1.9;border-inline-start:2px dashed #bbf7d0;padding-inline-start:12px}
+  .sheet-head .meta b{color:var(--pri-d)}
+  .grid-wrap{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:10px}
+  table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+  table.grid th,table.grid td{border-left:1px solid #b7c4d1;border-bottom:1px solid #b7c4d1;padding:4px 5px;text-align:center;vertical-align:middle;background:#fff}
+  table.grid tr > :first-child{border-right:1px solid #b7c4d1}
+  table.grid thead th{background:#dcfce7;font-weight:700;border-top:1px solid #b7c4d1}
+  .grid-wrap table.grid thead th{position:sticky;top:0;z-index:2}
+  .grid-wrap .s1,.grid-wrap .s2,.grid-wrap .s3{position:sticky;z-index:1}
+  .grid-wrap thead .s1,.grid-wrap thead .s2,.grid-wrap thead .s3{z-index:3}
+  .s1{right:0;width:40px;min-width:40px}
+  .s2{right:40px;width:190px;min-width:190px;max-width:190px}
+  .s3{right:230px;width:76px;min-width:76px}
+  table.grid td.pname{text-align:right;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.grid tbody tr:nth-child(even) td{background:#f7fcf9}
+  table.grid tbody tr:hover td{background:#f0fdf4}
+  table.grid th.v{width:40px;min-width:40px;padding:8px 2px;vertical-align:bottom}
+  .vt{writing-mode:vertical-rl;white-space:nowrap;display:inline-block;max-height:170px;overflow:hidden;text-align:start;font-size:12.5px;line-height:1.2}
+  .vt small{display:block;font-weight:400;opacity:.7;font-size:10.5px}
+  table.grid td.cell{padding:2px}
+  table.grid td.cell.has{background:#dcfce7!important}
+  .cell input{width:100%;border:1px solid transparent;border-radius:5px;padding:4px 2px;text-align:center;background:transparent;font-weight:700;font-size:13.5px;color:var(--pri-d)}
+  .cell input:hover{border-color:#86efac}
+  .cell input:focus{background:#fff;border-color:var(--pri);outline:none}
+  table.grid tfoot td{background:#fef3c7!important;font-weight:800;color:#92400e}
+  table.grid td.chart{font-weight:700;color:var(--pri-d)}
+
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--pri-d);margin:18px 0 8px}
+  .sec-title::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--pri)}
+  .sec-title.sup{color:#9a3412} .sec-title.sup::before{background:var(--amber)}
+  table.sum{border-collapse:collapse;width:100%;font-size:14.5px}
+  table.sum th,table.sum td{border:1px solid #b7c4d1;padding:7px 10px;text-align:right}
+  table.sum th{background:#dcfce7}
+  table.sum.sup th{background:#ffedd5}
+  table.sum tbody tr:nth-child(even) td{background:#f7fcf9}
+  table.sum td.num{text-align:center;font-weight:800;width:100px;color:var(--pri-d);font-size:16px}
+  table.sum td.c{text-align:center}
+  table.sum input{width:80px;text-align:center;padding:5px}
+  table.sum tr.zero td{color:#94a3b8}
+  table.sum tr.zero td.num{color:#94a3b8}
+  .signs{display:flex;justify-content:space-between;margin-top:40px;font-size:16px;font-weight:700}
+  .signs div{width:34%;text-align:center;padding-bottom:46px;border-bottom:1.5px solid var(--ink)}
+  .print-only{display:none}
+
+  /* drugs tab */
+  .two-col{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;align-items:start}
+  @media (max-width:1000px){.two-col{grid-template-columns:1fr}}
+  .drug-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff;border-inline-start:4px solid var(--violet)}
+  .drug-item .top{display:flex;align-items:center;gap:10px}
+  .drug-item .num{width:28px;height:28px;border-radius:8px;background:#f3e8ff;color:var(--violet);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .drug-item .nm{font-weight:700}
+  .drug-item .fm{font-size:12px;color:var(--muted);margin:0 8px;font-weight:400}
+  .drug-item .grow{flex:1}
+  .drug-item .links{margin-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px;color:var(--muted)}
+  .link-form{display:inline-flex;gap:4px;align-items:center;margin-inline-start:auto}
+  .link-form select{padding:4px 6px;font-size:12px;border-radius:7px}
+  .link-form input{width:52px;padding:4px 6px;font-size:12px;border-radius:7px}
+  .sup-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px dashed var(--line)}
+  .sup-item:last-child{border-bottom:none}
+  .sup-item .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:none}
+  .sup-item .grow{flex:1}
+
+  /* ---------- full-screen picker (drug / supply tiles) ---------- */
+  .picker{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:flex;padding:16px}
+  .picker[hidden]{display:none}
+  .picker-box{background:#f0fbf4;border-radius:18px;flex:1;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:fade .2s ease}
+  .picker-head{display:flex;gap:12px;align-items:center;padding:14px 18px;background:linear-gradient(120deg,#15803d,#22c55e 60%,#6ee7a0);color:#fff;flex-wrap:wrap}
+  .picker-title{font-size:18px;font-weight:800}
+  .picker-sub{font-size:14px;opacity:.95;margin-top:2px}
+  .picker-sub b{background:rgba(255,255,255,.2);padding:1px 8px;border-radius:6px}
+  #pk-search{flex:1;min-width:220px;font-size:16px;padding:11px 14px;border:none;border-radius:11px}
+  .sort-toggle{display:flex;background:rgba(255,255,255,.15);border-radius:11px;padding:3px}
+  .sort-toggle button{border:none;background:none;color:#fff;padding:8px 13px;border-radius:9px;cursor:pointer;font-weight:700;font-size:14px}
+  .sort-toggle button.on{background:#fff;color:var(--pri-d)}
+  .pk-close{border:none;background:rgba(255,255,255,.15);color:#fff;width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:18px}
+  .pk-close:hover{background:rgba(255,255,255,.3)}
+  .picker-grid{flex:1;overflow:auto;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;align-content:start}
+  .tile{position:relative;background:#fff;border:2px solid #d5dee8;border-radius:12px;padding:12px 8px 9px;cursor:pointer;min-height:82px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:.12s;box-shadow:0 3px 0 #cfd9e4;user-select:none}
+  .tile:hover{border-color:#86efac;transform:translateY(-1px)}
+  .tile:focus{outline:3px solid #bbf7d0}
+  .tile.adhoc{border-style:dashed;border-color:#c4b5fd}
+  .tile.adhoc.sel{border-color:var(--violet);background:#faf5ff;box-shadow:0 3px 0 #ddd6fe}
+  .t-tag{font-size:10.5px;font-weight:700;color:#6d28d9;background:#f3e8ff;border-radius:20px;padding:0 7px;margin-top:3px}
+  /* manual (hand-written) drug entry inside the picker */
+  .pk-manual{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;background:linear-gradient(90deg,#faf5ff,#f0fdf4);border-bottom:1px solid #e9d5ff}
+  .pk-manual .lbl{display:flex;align-items:center;gap:6px;font-weight:800;color:#6d28d9;font-size:14px}
+  .pk-manual .lbl span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#c084fc,#7c3aed)}
+  .pk-manual #pm-name{flex:1;min-width:200px;border:1.5px solid #ddd6fe;border-radius:11px;padding:9px 12px;font-size:15px}
+  .pk-manual .qbox{display:flex;align-items:center;gap:4px}
+  .pk-manual .qbox button{width:34px;height:34px;border-radius:9px;border:1.5px solid #ddd6fe;background:#fff;color:#7c3aed;font-size:19px;font-weight:800;cursor:pointer;line-height:1}
+  .pk-manual .qbox button:hover{background:#f3e8ff}
+  .pk-manual #pm-qty{width:60px;text-align:center;font-size:17px;font-weight:800;padding:6px;border:2px solid #a78bfa;border-radius:10px;color:#4c1d95}
+  .pk-manual input:focus{outline:3px solid #ede9fe;border-color:#7c3aed}
+  .tile:active{transform:translateY(2px);box-shadow:0 1px 0 #cfd9e4}
+  .tile.sel{border-color:var(--green);background:#f0fdf4;box-shadow:0 3px 0 #86efac}
+  .t-name{font-weight:700;font-size:15px;unicode-bidi:plaintext;line-height:1.25}
+  .t-form{font-size:12px;color:var(--muted);margin-top:2px;unicode-bidi:plaintext}
+  .t-link{font-size:11px;color:#9a3412;margin-top:3px}
+  .t-qty{display:none;align-items:center;justify-content:center;gap:5px;margin-top:8px}
+  .tile.sel .t-qty{display:flex}
+  .t-qty button{width:32px;height:32px;border-radius:9px;border:1px solid #86efac;background:#fff;color:var(--green);font-size:19px;font-weight:800;cursor:pointer;line-height:1}
+  .t-qty button:hover{background:#dcfce7}
+  .t-qty input,.t-num{width:58px;text-align:center;font-size:18px;font-weight:800;padding:4px;border:2px solid var(--green);border-radius:9px;color:#14532d;background:#fff}
+  .t-num{display:inline-flex;align-items:center;justify-content:center;height:34px;user-select:none}
+  /* selected tile: its own row above the name with a ✓ badge and a separate ✕ button */
+  .t-top{display:none;width:100%;justify-content:space-between;align-items:center;margin:-4px 0 6px}
+  .tile.sel .t-top{display:flex}
+  .t-ok{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900}
+  .t-x{width:28px;height:28px;border-radius:50%;border:1px solid #fecaca;background:#fef2f2;color:var(--danger);cursor:pointer;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0}
+  .t-x:hover{background:#fee2e2}
+  .picker-foot{display:flex;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-top:1px solid var(--line);flex-wrap:wrap}
+  #pk-count{font-weight:800;color:var(--green);font-size:15px}
+  .kbd-hint{font-size:12px;color:var(--muted)}
+  .kbd-hint kbd{background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:5px;padding:0 5px;font-family:inherit;font-size:11px}
+  .picker-foot .btn{padding:11px 20px;font-size:15px}
+  .pk-help{width:100%;color:#f0fdf4;margin-top:-4px}
+  .pk-help kbd{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35);color:#fff}
+
+  /* hide the "Powered by Netlify" badge the host adds on top of the page (it covered the bottom tab bar) */
+  a[href*="netlify.com"],a[href*="netlify.app/?"],[id*="netlify" i],[class*="netlify" i],netlify-badge{display:none!important;pointer-events:none!important}
+
+  /* toast */
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* =====================================================================
+     iPad / tablet and mobile layouts (screen only, so printing is unaffected)
+     ===================================================================== */
+  @media screen and (max-width:1024px){
+    /* 16px inputs stop iOS from zooming in when a field is tapped */
+    input[type=text],input[type=number],input[type=date],select{font-size:16px}
+    body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+    .app-bar{position:relative;padding:12px 16px;gap:12px}
+    .order-info{margin-inline-start:auto}
+    /* tabs become an app-style bottom tab bar */
+    nav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+        background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-radius:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom));
+        border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(15,40,70,.10)}
+    nav button{flex-direction:column;gap:3px;color:var(--muted);padding:8px 2px 6px;border-radius:12px;font-size:12px;line-height:1.2;text-align:center;position:relative}
+    nav button svg.i{width:23px;height:23px}
+    nav button:hover{background:transparent}
+    nav button.active{background:var(--pri-l);color:var(--pri-d);box-shadow:none}
+    nav button.active::before{content:"";position:absolute;top:-4px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--pri)}
+    main{padding:16px}
+    .stats{grid-template-columns:repeat(4,1fr);gap:10px}
+    .stat{padding:12px;gap:10px}
+    .stat .badge-ic{width:38px;height:38px}
+    .stat b{font-size:20px}
+    .patients{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+    #toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+    .pk-help{display:none}
+    .picker{padding:10px}
+    .btn{padding:10px 15px}
+    .btn.sm{padding:7px 11px}
+    .btn.icon{padding:7px 9px}
+  }
+
+  @media screen and (max-width:640px){
+    body{font-size:14px}
+    main{padding:12px 10px}
+    /* compact header: logo + name, then ward / shift / date in one row */
+    .app-bar{padding:10px 12px 12px;gap:10px}
+    .logo{width:38px;height:38px;border-radius:10px}
+    .logo svg{width:24px;height:24px}
+    .brand h1{font-size:16px}
+    .order-info{width:100%;margin:0;display:grid;grid-template-columns:1.3fr 1fr 1.3fr;gap:6px;padding:6px}
+    .order-info .field{min-width:0}
+    .order-info select,.order-info input{width:100%!important;padding:7px 6px;font-size:15px}
+    .order-info .field label{font-size:11px}
+    nav button{font-size:10.5px;padding:7px 1px 5px}
+    nav button svg.i{width:22px;height:22px}
+
+    .card{padding:14px;border-radius:12px;margin-bottom:12px}
+    .card-title{font-size:15px;margin-bottom:10px}
+    .stats{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .stat{padding:10px;gap:8px;border-radius:12px}
+    .stat .badge-ic{width:34px;height:34px;border-radius:10px}
+    .stat .badge-ic svg.i{width:17px;height:17px}
+    .stat b{font-size:18px}
+    .stat span{font-size:11.5px}
+
+    /* add-patient form: full-width fields and a big button */
+    #patient-form{display:grid;grid-template-columns:1fr;gap:8px}
+    #patient-form .field{width:auto!important;min-width:0!important;margin:0!important}
+    #patient-form .field:first-child{grid-column:1/-1}
+    #patient-form .field:last-child{grid-column:1/-1;order:5}
+    #pf-submit{grid-column:1/-1;justify-content:center;padding:12px;font-size:15px}
+    #pf-cancel{grid-column:1/-1;justify-content:center}
+
+    .patients{grid-template-columns:1fr;gap:12px}
+    .patient-head{padding:10px 12px}
+    .patient-body{padding:2px 12px 12px}
+    .avatar{min-width:42px;height:42px}
+
+    /* toolbars stack neatly; buttons share the width */
+    .toolbar{padding:10px;gap:8px}
+    .toolbar .spacer{display:none}
+    .toolbar > label{width:100%;padding:0!important}
+    .toolbar > .field{flex:1 1 45%}
+    .toolbar > .field input{width:100%!important}
+    .toolbar > span{width:100%;padding:0!important;order:-1}
+    .toolbar > .btn{flex:1 1 45%;justify-content:center}
+
+    /* on-screen sheets */
+    .sheet{padding:12px;border-radius:12px}
+    .sheet-head{grid-template-columns:1fr;text-align:center;gap:6px;padding:10px}
+    .sheet-head .emblem{display:none}
+    .sheet-head .hosp{font-size:18px}
+    .sheet-head .title{font-size:13px;padding:4px 12px}
+    .sheet-head .meta{border:none;padding:6px 0 0;border-top:1px dashed #b9dde7;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:1.5}
+    .grid-wrap{max-height:62vh}
+    .s1{width:30px;min-width:30px}
+    .s2{right:30px;width:120px;min-width:120px;max-width:120px}
+    .s3{right:150px;width:56px;min-width:56px}
+    table.grid{font-size:12px}
+    table.grid td.pname{font-size:12px}
+    table.sum{font-size:13px}
+    table.sum th,table.sum td{padding:6px}
+    table.sum td.num{width:60px;font-size:15px}
+    .sec-title{flex-wrap:wrap;gap:8px}
+    .signs{margin-top:26px;font-size:14px}
+    .signs div{width:44%;padding-bottom:34px}
+
+    /* drugs & supplies tab */
+    .two-col{gap:0}
+    .drug-item{padding:10px}
+    .drug-item .links{gap:6px}
+    .link-form{margin:4px 0 0;width:100%}
+    .link-form select{flex:1;font-size:15px;padding:6px}
+    .link-form input{width:56px;font-size:15px;padding:6px}
+
+    /* drug / supply picker: true full screen, 2 tiles per row */
+    .picker{padding:0}
+    .picker-box{border-radius:0}
+    .picker-head{padding:10px 12px;gap:8px;padding-top:calc(10px + env(safe-area-inset-top))}
+    .picker-head > div:first-child{flex:1 1 100%;padding-left:150px;min-height:36px}
+    .picker-title{font-size:16px}
+    .picker-sub{font-size:13px}
+    #pk-search{order:3;flex:1 1 100%;min-width:0;font-size:16px;padding:10px 12px}
+    .sort-toggle{margin-inline-start:auto}
+    .picker-head{position:relative}
+    .pk-close{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;width:36px;height:36px}
+    .sort-toggle{position:absolute;top:calc(10px + env(safe-area-inset-top));left:56px}
+    .sort-toggle button{padding:7px 10px;font-size:13px}
+    .picker-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;padding:10px}
+    .pk-manual{padding:8px 10px;gap:6px}
+    .pk-manual .lbl{width:100%;font-size:13px}
+    .pk-manual #pm-name{flex:1 1 100%;min-width:0;font-size:16px}
+    .pk-manual .qbox{flex:1}
+    .pk-manual #pm-qty{font-size:16px}
+    .pk-manual #pm-add{flex:1;justify-content:center}
+    .tile{min-height:76px;padding:10px 6px 8px}
+    .t-name{font-size:14px}
+    .t-qty button{width:36px;height:36px}
+    .t-qty input,.t-num{width:52px;font-size:18px}
+    .t-x{width:32px;height:32px}
+    .picker-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+    .picker-foot > div{display:none}
+    #pk-count{grid-column:1/-1;text-align:center;font-size:14px}
+    .picker-foot .btn{justify-content:center;padding:12px 8px;font-size:14px}
+    #pk-ok{grid-column:1/-1;order:-1;font-size:16px;padding:14px}
+    #pk-count{order:-2}
+    #pk-skip{grid-column:1/-1}
+  }
+
+  /* ---------- print ---------- */
+  @media print{
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;font-size:12px}
+    .no-print,.app-bar,.toolbar,.tab:not(.active),#toast,.picker{display:none!important}
+    .print-only{display:block}
+    main{padding:0;max-width:none}
+    .tab{animation:none}
+    .sheet{border:none;box-shadow:none;padding:0;border-radius:0}
+    /* page margin is 0 (hides the browser's URL/title header & footer); this padding is the paper edge and repeats on every printed page */
+    .page,#tab-summary .sheet{padding:9mm 11mm;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+    .page{page-break-after:always;break-after:page}
+    .page:last-child{page-break-after:auto;break-after:auto}
+    .sheet-head{margin-bottom:8px;padding:6px 12px}
+    .sheet-head .hosp{font-size:19px}
+    .sheet-head .title{font-size:14px}
+    table.grid{font-size:12px}
+    table.grid th,table.grid td,table.grid tr > :first-child,table.sum th,table.sum td{border-color:#555}
+    table.grid tbody tr:nth-child(even) td,table.sum tbody tr:nth-child(even) td{background:#fff}
+    table.grid td.has{background:#fff!important}
+    table.grid .s2{max-width:none;width:auto;min-width:0}
+    table.grid td.pname{overflow:visible}
+    table.grid td.q{font-weight:800;font-size:13px}
+    .vt{max-height:150px}
+    thead{display:table-header-group}
+    tfoot{display:table-row-group}
+    tr{page-break-inside:avoid;break-inside:avoid}
+    table.sum tr.zero{display:none}
+    .signs{margin-top:22px;page-break-inside:avoid;break-inside:avoid}
+    table.sum{font-size:13px}
+    table.sum th,table.sum td{padding:4px 9px}
+    table.sum td.num{font-size:14px}
+    .sec-title{margin:10px 0 5px}
+    .signs div{padding-bottom:36px}
+
+    /* ---- compact landscape form: aim for ~28 patients and ~25 drugs on one sheet ---- */
+    #form-print .page{padding:6mm 7mm 5mm}
+    #form-print .sheet-head{grid-template-columns:auto 1fr auto;gap:10px;padding:3px 10px;margin-bottom:4px;border-width:1.5px;border-radius:8px}
+    #form-print .sheet-head .emblem{width:28px;height:28px;border-width:1.5px}
+    #form-print .sheet-head .emblem svg{width:17px;height:17px}
+    #form-print .sheet-head .titles{display:flex;align-items:center;justify-content:center;gap:12px}
+    #form-print .sheet-head .hosp{font-size:15px}
+    #form-print .sheet-head .title{font-size:12px;margin:0;padding:2px 12px}
+    #form-print .sheet-head .meta{display:flex;gap:14px;font-size:11.5px;line-height:1.3;padding-inline-start:10px;white-space:nowrap}
+    #form-print table.grid{font-size:10.5px}
+    #form-print table.grid th,#form-print table.grid td{padding:1px 3px;line-height:1.25}
+    #form-print table.grid thead th{font-size:10px}
+    #form-print table.grid td.q{font-size:11.5px}
+    #form-print table.grid .s1{width:1%;min-width:0;padding:1px 2px}
+    #form-print table.grid .s2{width:1%;min-width:0;max-width:none;white-space:nowrap;padding:1px 5px}
+    #form-print table.grid .s3{width:1%;min-width:0;white-space:nowrap}
+    #form-print table.grid th.v{width:auto;min-width:0;padding:3px 1px}
+    #form-print .vt{font-size:10px;max-height:27mm;line-height:1.1;white-space:normal;overflow:visible}
+    #form-print .signs{margin-top:9px;font-size:12px}
+    #form-print .signs div{width:34%;padding:0;border:none;display:flex;align-items:flex-end;gap:6px;text-align:right}
+    #form-print .signs div::after{content:"";flex:1;border-bottom:1px solid #15233a;height:14px}
+
+    /* ---- signatures always at the bottom of the sheet, even when the table is short ---- */
+    #form-print .page{display:flex;flex-direction:column;min-height:209mm}
+    #form-print .signs{margin-top:auto;padding-top:9px}
+    #tab-summary .sheet{display:flex;flex-direction:column;min-height:296mm}
+    #tab-summary .signs{margin-top:auto;padding-top:22px}
+
+    /* ---- plain white A4, black & white only ---- */
+    .sheet,.page{background:#fff!important;color:#000!important}
+    .sheet-head{background:#fff!important;border-color:#000!important}
+    .sheet-head .hosp,.sheet-head .meta,.sheet-head .meta b,table.grid td.chart,table.sum td.num,table.grid tfoot td{color:#000!important}
+    .sheet-head .title{background:#fff!important;color:#000!important;border:1px solid #000}
+    .sheet-head .meta{border-color:#000!important}
+    .sheet-head .emblem{border-color:#000!important}
+    .sheet-head .emblem rect{fill:#000!important}
+    table.grid thead th,table.grid tfoot td,table.sum th,table.sum.sup th{background:#fff!important;color:#000!important}
+    table.grid th,table.grid td,table.grid tr > :first-child,table.sum th,table.sum td{border-color:#000!important}
+    table.grid tfoot td{border-top:1.5px solid #000!important}
+    .signs,.signs div{color:#000!important;border-color:#000!important}
+    #form-print .signs div::after{border-color:#000}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-bar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 40 40"><rect x="15" y="5" width="10" height="30" rx="3" fill="#16a34a"/><rect x="5" y="15" width="30" height="10" rx="3" fill="#4ade80"/></svg>
+    </div>
+    <h1>مستشفى السلام التعليمي<small id="app-sub">نظام طلبية الأدوية</small></h1>
+  </div>
+  <nav>
+    <button data-tab="patients" class="active"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>إدخال المرضى</button>
+    <button data-tab="form"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>الاستمارة</button>
+    <button data-tab="summary"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>الطلبية الكلية</button>
+    <button data-tab="drugs"><svg class="i" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg>العلاجات والمستلزمات</button>
+  </nav>
+  <div class="order-info">
+    <div class="field"><label>الردهة (اختياري)</label>
+      <input type="text" id="ward" list="ward-list" placeholder="اختر أو اكتب" style="width:130px" autocomplete="off">
+      <datalist id="ward-list">
+        <option value="الباطنية"><option value="الجراحة"><option value="النسائية"><option value="الأطفال">
+        <option value="الكسور"><option value="الطوارئ"><option value="العناية المركزة"><option value="القلبية">
+        <option value="الكلى"><option value="الصدرية"><option value="العيون"><option value="الأنف والأذن والحنجرة">
+      </datalist>
+    </div>
+    <div class="field"><label>الشفت</label>
+      <select id="shift"><option>صباحي</option><option>مسائي</option><option>ليلي</option></select>
+    </div>
+    <div class="field"><label>التاريخ</label><input type="date" id="date"></div>
+  </div>
+</header>
+
+<main>
+<!-- ============ 1. PATIENTS ============ -->
+<section class="tab active" id="tab-patients">
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="badge-ic bg-teal"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span id="pf-title">إضافة مريض جديد</span></h2>
+    <form id="patient-form" class="row" autocomplete="off">
+      <div class="field" style="flex:2;min-width:220px">
+        <label>اسم المريض</label>
+        <input type="text" id="p-name" required>
+      </div>
+      <div class="field" style="width:160px">
+        <label>رقم الطبلة</label>
+        <input type="text" id="p-chart" required>
+      </div>
+      <button class="btn" type="submit" id="pf-submit"><svg class="i" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg><span>اختيار العلاجات</span></button>
+      <button class="btn ghost" type="button" id="pf-cancel" style="display:none">إلغاء</button>
+      <div class="field" style="margin-inline-start:auto;width:230px">
+        <label>بحث</label>
+        <input type="text" id="p-search" placeholder="🔍 اسم أو رقم طبلة">
+      </div>
+    </form>
+    <div class="msg" id="pf-msg"></div>
+  </div>
+
+  <div id="patients" class="patients"></div>
+</section>
+
+<!-- ============ 2. FORM ============ -->
+<section class="tab" id="tab-form">
+  <div class="toolbar">
+    <label style="font-size:13px;display:flex;gap:6px;align-items:center;padding-bottom:9px">
+      <input type="checkbox" id="show-all"> إظهار كل العلاجات (للإدخال المباشر)
+    </label>
+    <div class="field"><label>أعمدة العلاجات في الصفحة المطبوعة</label><input type="number" id="per-page" min="3" max="50" style="width:90px"></div>
+    <div class="field"><label>عدد المرضى في الصفحة المطبوعة</label><input type="number" id="rows-page" min="3" max="50" style="width:90px"></div>
+    <div class="spacer"></div>
+    <button class="btn orange" id="reset-qty" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>طلبية جديدة</button>
+    <button class="btn danger" id="reset-all" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>مسح كل المرضى</button>
+    <button class="btn blue" type="button" data-print="form"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>طباعة</button>
+    <button class="btn rose" type="button" data-print="form" data-pdf="1"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>حفظ PDF</button>
+  </div>
+  <div class="sheet no-print" id="form-screen"></div>
+  <div class="print-only" id="form-print"></div>
+</section>
+
+<!-- ============ 3. SUMMARY ============ -->
+<section class="tab" id="tab-summary">
+  <div class="toolbar">
+    <button class="btn amber" type="button" id="pick-sup-top"><svg class="i" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>المستلزمات</button>
+    <span style="font-size:13px;color:var(--muted);padding-bottom:9px">اختر المستلزمات واكتب أعدادها؛ يُضاف فقط ما كتبت له عدداً.</span>
+    <div class="spacer"></div>
+    <button class="btn blue" type="button" data-print="summary"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>طباعة</button>
+    <button class="btn rose" type="button" data-print="summary" data-pdf="1"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>حفظ PDF</button>
+  </div>
+  <div class="sheet" id="summary"></div>
+</section>
+
+<!-- ============ 4. DRUGS & SUPPLIES ============ -->
+<section class="tab" id="tab-drugs">
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <h2 class="card-title"><span class="badge-ic bg-violet"><svg class="i" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg></span>العلاجات المتوفرة (<span id="d-count">0</span>)</h2>
+        <form id="drug-form" class="row" autocomplete="off" style="margin-bottom:14px">
+          <div class="field" style="flex:1;min-width:220px">
+            <label>اسم العلاج مع الشكل الدوائي</label>
+            <input type="text" id="d-name" required placeholder="مثال: Ceftriaxone 1g vial">
+          </div>
+          <button class="btn violet" type="submit"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة</button>
+        </form>
+        <div class="msg" id="df-msg"></div>
+        <div id="drugs"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2 class="card-title"><span class="badge-ic bg-amber"><svg class="i" viewBox="0 0 24 24"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0L6.3 16.5a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span>المستلزمات (<span id="s-count">0</span>)</h2>
+        <form id="supply-form" class="row" autocomplete="off" style="margin-bottom:10px">
+          <div class="field" style="flex:1;min-width:150px">
+            <label>اسم المستلزم</label>
+            <input type="text" id="s-name" required placeholder="مثال: كانيولا زرقاء">
+          </div>
+          <button class="btn amber" type="submit"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة</button>
+        </form>
+        <div class="msg" id="sf-msg"></div>
+        <div id="supplies"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title"><span class="badge-ic bg-blue"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>نسخة احتياطية</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px">البيانات محفوظة في هذا المتصفح فقط. احفظ نسخة احتياطية لنقلها إلى جهاز آخر أو لحمايتها.</p>
+        <div class="row">
+          <button class="btn teal" type="button" id="export">تصدير (حفظ ملف)</button>
+          <button class="btn blue" type="button" id="import-btn">استيراد من ملف</button>
+          <input type="file" id="import" accept=".json" style="display:none">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<div id="picker" class="picker" hidden>
+  <div class="picker-box">
+    <div class="picker-head">
+      <div><div class="picker-title" id="pk-title"></div><div class="picker-sub" id="pk-sub"></div></div>
+      <input type="text" id="pk-search" placeholder="🔍 اكتب أول حروف الاسم ثم Enter" autocomplete="off">
+      <div class="sort-toggle" title="ترتيب الأسماء">
+        <button type="button" data-sort="en">A → Z</button>
+        <button type="button" data-sort="ar">أ → ي</button>
+      </div>
+      <button type="button" class="pk-close" id="pk-close" title="إغلاق">✕</button>
+      <div class="kbd-hint pk-help">اضغط على المربع لاختياره ثم اكتب العدد · <kbd>Enter</kbd> في البحث يختار أول نتيجة · <kbd>Enter</kbd> بعد العدد يرجع للبحث · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> للإضافة · <kbd>Esc</kbd> للإلغاء</div>
+    </div>
+    <div class="pk-manual" id="pk-manual" hidden>
+      <div class="lbl"><span>✍</span>علاج غير موجود في القائمة؟ اكتبه يدوياً:</div>
+      <input type="text" id="pm-name" placeholder="اسم العلاج مع الشكل الدوائي (مثال: Vitamin K 10mg amp)" autocomplete="off">
+      <div class="qbox"><button type="button" data-pm="-1">−</button><input type="text" id="pm-qty" inputmode="numeric" value="1"><button type="button" data-pm="1">+</button></div>
+      <button type="button" class="btn violet" id="pm-add">＋ إضافة</button>
+    </div>
+    <div class="picker-grid" id="pk-grid"></div>
+    <div class="picker-foot">
+      <span id="pk-count"></span>
+      <div style="flex:1"></div>
+      <button type="button" class="btn ghost" id="pk-clear">مسح الاختيار</button>
+      <button type="button" class="btn ghost" id="pk-cancel">إلغاء</button>
+      <button type="button" class="btn amber" id="pk-skip" hidden>⏭ تخطي — بدون علاجات الآن</button>
+      <button type="button" class="btn green" id="pk-ok"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const KEY = 'wardDrugOrder.v1';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const normDigits = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const normChart = s => normDigits(s).trim().toLowerCase().replace(/\s+/g, '');
+  const toInt = v => { const n = parseInt(normDigits(v), 10); return n > 0 ? n : 0; };
+
+  const ICON = {
+    trash: '<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+    edit: '<svg class="i" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    users: '<svg class="i" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+    pill: '<svg class="i" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><path d="M8.5 8.5l7 7"/></svg>',
+    box: '<svg class="i" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>',
+    layers: '<svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>',
+    empty: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h8"/></svg>',
+    emblem: '<svg viewBox="0 0 40 40"><rect x="15" y="5" width="10" height="30" rx="3" fill="#16a34a"/><rect x="5" y="15" width="30" height="10" rx="3" fill="#4ade80"/></svg>'
+  };
+
+  const DEFAULT_SUPPLIES = ['سرنجة 3cc','سرنجة 5cc','سرنجة 10cc','كانيولا زرقاء','كانيولا وردية','كانيولا صفراء','جهاز إعطاء سوائل','قفازات'];
+  const DEFAULT_DRUGS = [
+    ['Ceftriaxone','1g vial'],['Omeprazole','40mg vial'],['Paracetamol','1g IV'],
+    ['Metronidazole','500mg IV'],['Furosemide','20mg amp'],['Ondansetron','4mg amp'],
+    ['Normal Saline','500ml'],['Dextrose 5%','500ml'],['Heparin','5000 IU'],['Insulin Regular','vial']
+  ];
+
+  let state = load();
+  save();
+  function load(){
+    let s = null;
+    try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+    if (!s || !Array.isArray(s.drugs) || !Array.isArray(s.patients)) s = freshState();
+    return migrate(s);
+  }
+  function freshState(){
+    const supplies = DEFAULT_SUPPLIES.map(name => ({ id: uid(), name }));
+    const syr10 = supplies.find(x => x.name === 'سرنجة 10cc');
+    const drugs = DEFAULT_DRUGS.map(([name, form]) => ({ id: uid(), name, form, supplies: [] }));
+    drugs[0].supplies.push({ supplyId: syr10.id, per: 1 }); // example link: Ceftriaxone → 10cc syringe
+    return { drugs, supplies, patients: [], manual: {} };
+  }
+  function migrate(s){
+    if (!Array.isArray(s.supplies)) s.supplies = DEFAULT_SUPPLIES.map(name => ({ id: uid(), name }));
+    if (!s.manual || typeof s.manual !== 'object') s.manual = {};
+    if (!(s.perPage > 0)) s.perPage = 25;
+    if (s.sortMode !== 'ar') s.sortMode = 'en';
+    if (!(s.rowsPerPage > 0)) s.rowsPerPage = 30;
+    if (typeof s.ward !== 'string') s.ward = 'الباطنية';
+    // compact print layout (v2): far more rows and columns fit on one landscape sheet
+    if (s.layoutV !== 2){ s.layoutV = 2; s.rowsPerPage = 30; s.perPage = 25; }
+    // the strength/form now lives inside the name (e.g. "Ceftriaxone 1g vial"): merge any old separate value
+    s.drugs.forEach(d => {
+      if (d.form && d.form.trim()) d.name = `${d.name} ${d.form.trim()}`;
+      d.form = '';
+      if (!Array.isArray(d.supplies)) d.supplies = [];
+    });
+    s.patients.forEach(p => { p.meds = (p.meds || []).filter(m => m.qty > 0).map(m => ({ drugId: m.drugId, qty: m.qty })); });
+    return s;
+  }
+  // hand-written (ad-hoc) drugs are kept only while at least one patient uses them,
+  // so they never pile up in the fixed drug list
+  function pruneAdhoc(){
+    const used = new Set(state.patients.flatMap(p => p.meds.map(m => m.drugId)));
+    state.drugs = state.drugs.filter(d => !d.adhoc || used.has(d.id));
+  }
+  function save(){ pruneAdhoc(); localStorage.setItem(KEY, JSON.stringify(state)); }
+  const drugById = id => state.drugs.find(d => d.id === id);
+  const supplyById = id => state.supplies.find(x => x.id === id);
+  const patientById = id => state.patients.find(p => p.id === id);
+  const sortedPatients = () => [...state.patients].sort((a, b) =>
+    normChart(a.chart).localeCompare(normChart(b.chart), undefined, { numeric: true }));
+  // sort mode 'en' = English names first (A→Z) then Arabic; 'ar' = Arabic first (أ→ي) then English
+  const isAr = s => /^[\s\d\W]*[؀-ۿ]/.test(s);
+  const collAr = new Intl.Collator('ar', { numeric: true }), collEn = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+  function byName(a, b){
+    const A = isAr(a.name), B = isAr(b.name);
+    if (A !== B) return state.sortMode === 'ar' ? (A ? -1 : 1) : (A ? 1 : -1);
+    return (A ? collAr : collEn).compare(a.name, b.name) || collEn.compare(a.form || '', b.form || '');
+  }
+  const sortedDrugs = () => [...state.drugs].sort(byName);
+  const sortedSupplies = () => [...state.supplies].sort(byName);
+
+  function totalFor(drugId){
+    return state.patients.reduce((s, p) => s + p.meds.filter(m => m.drugId === drugId).reduce((a, m) => a + m.qty, 0), 0);
+  }
+  function patientSupplies(p){
+    const map = new Map();
+    p.meds.forEach(m => {
+      const d = drugById(m.drugId); if (!d) return;
+      d.supplies.forEach(l => { if (supplyById(l.supplyId)) map.set(l.supplyId, (map.get(l.supplyId) || 0) + m.qty * l.per); });
+    });
+    return map;
+  }
+  function autoSupplies(){
+    const map = new Map();
+    state.patients.forEach(p => patientSupplies(p).forEach((v, k) => map.set(k, (map.get(k) || 0) + v)));
+    return map;
+  }
+
+  // ---------- Arabic number to words ----------
+  const ONES = ['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
+  const TENS = ['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+  const HUNDS = ['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+  function below100(n){
+    if (n <= 10) return ONES[n];
+    if (n === 11) return 'أحد عشر';
+    if (n === 12) return 'اثنا عشر';
+    if (n < 20) return ONES[n - 10] + ' عشر';
+    const u = n % 10, t = Math.floor(n / 10);
+    return u ? ONES[u] + ' و' + TENS[t] : TENS[t];
+  }
+  function below1000(n){
+    const h = Math.floor(n / 100), r = n % 100, parts = [];
+    if (h) parts.push(HUNDS[h]);
+    if (r) parts.push(below100(r));
+    return parts.join(' و');
+  }
+  function toWords(n){
+    n = Math.floor(n);
+    if (!n) return 'صفر';
+    const th = Math.floor(n / 1000), r = n % 1000, parts = [];
+    if (th === 1) parts.push('ألف');
+    else if (th === 2) parts.push('ألفان');
+    else if (th >= 3 && th <= 10) parts.push(below100(th) + ' آلاف');
+    else if (th > 10) parts.push(below1000(th) + ' ألف');
+    if (r) parts.push(below1000(r));
+    return parts.join(' و');
+  }
+  const wordsOnly = n => n ? toWords(n) + ' فقط' : '';
+
+  // ---------- toast ----------
+  let toastT;
+  function toast(text, ms = 3200){
+    const t = $('#toast'); t.textContent = text; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+  }
+  function setMsg(el, text, ok){ el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  function showTab(name){
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+    // so Ctrl+P also uses the right orientation: form = landscape, the rest = portrait
+    $('#page-style').textContent = `@page { size: A4 ${name === 'form' ? 'landscape' : 'portrait'}; margin: 0; }`;
+    renderAll();
+  }
+
+  // ---------- shift + date (auto) ----------
+  const shiftSel = $('#shift'), dateIn = $('#date');
+  (function initHeader(){
+    const now = new Date(), h = now.getHours();
+    shiftSel.value = h >= 8 && h < 14 ? 'صباحي' : h >= 14 && h < 20 ? 'مسائي' : 'ليلي';
+    const pad = n => String(n).padStart(2, '0');
+    dateIn.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  })();
+  const fmtDate = () => { const [y, m, d] = (dateIn.value || '').split('-'); return y ? `${d}/${m}/${y}` : ''; };
+  const wardIn = $('#ward');
+  wardIn.value = state.ward || '';
+  const updateAppSub = () => { const w = (state.ward || '').trim(); $('#app-sub').textContent = w ? `نظام طلبية أدوية ردهة ${w}` : 'نظام طلبية الأدوية'; };
+  updateAppSub();
+  wardIn.addEventListener('input', () => { state.ward = wardIn.value.trim(); save(); updateAppSub(); renderForm(); renderSummary(); });
+  shiftSel.addEventListener('change', () => { renderForm(); renderSummary(); });
+  dateIn.addEventListener('change', () => { renderForm(); renderSummary(); });
+
+  function sheetHead(title, extra = ''){
+    return `<div class="sheet-head">
+      <div class="emblem">${ICON.emblem}</div>
+      <div class="titles"><div class="hosp">مستشفى السلام التعليمي</div><div class="title">${title}</div></div>
+      <div class="meta">
+        <div>الشفت: <b>${esc(shiftSel.value)}</b></div>
+        <div>التاريخ: <b>${fmtDate()}</b></div>
+        ${extra}
+      </div>
+    </div>`;
+  }
+  const SIGNS = '<div class="signs"><div>توقيع الصيدلي</div><div>توقيع الطبيب</div></div>';
+  const emptyBox = text => `<div class="empty">${ICON.empty}${text}</div>`;
+
+  // ---------- 1. patients ----------
+  let editingId = null;
+  const pfMsg = $('#pf-msg');
+
+  // ---------- full-screen tile picker (used for drugs and for supplies) ----------
+  let pk = null; // { items: () => [], values: Map(id → qty), onOk }
+  const pkGrid = $('#pk-grid'), pkSearch = $('#pk-search');
+  // touchscreen (phone / iPad): never focus a field automatically, so the on-screen keyboard
+  // stays closed while drugs are chosen by tapping. A field still opens the keyboard if tapped on purpose.
+  const isTouch = () => window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !window.matchMedia('(pointer: fine)').matches);
+  const focusSearch = () => { if (!isTouch() && !window.matchMedia('(max-width:1024px)').matches) pkSearch.focus(); };
+  function openPicker({ title, sub, items, values, okText, onOk, onSkip, lockQty, manual }){
+    // lockQty on phone / iPad (or any small screen): the quantity is plain text, not an input box,
+    // so the on-screen keyboard can never open — it is changed only with + / −
+    const small = isTouch() || window.matchMedia('(max-width:1024px)').matches;
+    pk = { items, values: new Map(Object.entries(values || {}).filter(([, n]) => n > 0)), onOk, onSkip, lockQty: !!lockQty && small,
+      // extra = hand-written drugs shown as tiles in this picker (already used by the patient, or typed now)
+      extra: manual ? state.drugs.filter(d => d.adhoc && values && values[d.id] > 0) : [] };
+    $('#pk-skip').hidden = !onSkip;
+    $('#pk-manual').hidden = !manual;
+    $('#pm-name').value = ''; $('#pm-qty').value = '1';
+    $('#pk-title').textContent = title;
+    $('#pk-sub').innerHTML = sub || '';
+    $('#pk-ok').textContent = okText;
+    pkSearch.value = '';
+    renderPicker();
+    $('#picker').hidden = false;
+    document.body.style.overflow = 'hidden';
+    // close the keyboard left open by the name / chart fields
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    focusSearch();
+  }
+  function closePicker(){ $('#picker').hidden = true; document.body.style.overflow = ''; pk = null; }
+  function visibleItems(){
+    const q = normChart(pkSearch.value);
+    return [...pk.items(), ...pk.extra].sort(byName).filter(it => !q || normChart(it.name + (it.form || '')).includes(q));
+  }
+  function renderPicker(){
+    document.querySelectorAll('.sort-toggle button').forEach(b => b.classList.toggle('on', b.dataset.sort === state.sortMode));
+    const list = visibleItems();
+    pkGrid.innerHTML = list.length ? list.map(it => {
+      const n = pk.values.get(it.id) || 0;
+      const link = (it.supplies || []).filter(l => supplyById(l.supplyId)).map(l => supplyById(l.supplyId).name).join('، ');
+      const qtyBox = pk.lockQty
+        ? `<span class="t-val t-num">${n || ''}</span>`
+        : `<input class="t-val" type="text" inputmode="numeric" value="${n || ''}">`;
+      return `<div class="tile${n ? ' sel' : ''}${it.adhoc ? ' adhoc' : ''}" data-id="${it.id}" tabindex="0">
+        <div class="t-top"><span class="t-ok" title="مختار">✓</span><button type="button" class="t-x" title="إلغاء الاختيار">✕</button></div>
+        <div class="t-name">${esc(it.name)}</div>
+        ${it.adhoc ? '<div class="t-tag">✍ يدوي</div>' : ''}
+        ${it.form ? `<div class="t-form">${esc(it.form)}</div>` : ''}
+        ${link ? `<div class="t-link">+ ${esc(link)}</div>` : ''}
+        <div class="t-qty"><button type="button" data-d="-1">−</button>${qtyBox}<button type="button" data-d="1">+</button></div>
+      </div>`;
+    }).join('') : `<div class="empty" style="grid-column:1/-1">${ICON.empty}لا توجد أسماء${pkSearch.value ? ' مطابقة للبحث' : ' في القائمة. أضفها من تبويب "العلاجات والمستلزمات"'}.</div>`;
+    pkCount();
+  }
+  function pkCount(){
+    let units = 0; pk.values.forEach(v => units += v);
+    $('#pk-count').textContent = pk.values.size ? `✓ تم اختيار ${pk.values.size} صنف (المجموع ${units})` : 'لم يتم اختيار شيء بعد';
+  }
+  function setQty(tile, n){
+    const id = tile.dataset.id;
+    if (n > 0) pk.values.set(id, n); else pk.values.delete(id);
+    tile.classList.toggle('sel', n > 0);
+    const box = tile.querySelector('.t-val');
+    if (box.tagName === 'INPUT') box.value = n > 0 ? n : ''; else box.textContent = n > 0 ? n : '';
+    pkCount();
+  }
+  function focusQty(tile){ const i = tile.querySelector('input.t-val'); if (i) setTimeout(() => { i.focus(); i.select(); }, 0); }
+  function selectTile(tile){
+    if (!pk.values.has(tile.dataset.id)) setQty(tile, 1);
+    // no automatic focus: the quantity is changed with + / − (the box can still be clicked to type on a laptop)
+  }
+  pkGrid.addEventListener('click', e => {
+    const tile = e.target.closest('.tile'); if (!tile) return;
+    if (e.target.closest('.t-x')) return setQty(tile, 0);
+    const step = e.target.closest('button[data-d]');
+    if (step) return setQty(tile, (pk.values.get(tile.dataset.id) || 0) + +step.dataset.d);
+    if (e.target.tagName === 'INPUT') return;
+    selectTile(tile);
+  });
+  pkGrid.addEventListener('input', e => {
+    const tile = e.target.closest('.tile'), n = toInt(e.target.value);
+    if (n){ pk.values.set(tile.dataset.id, n); pkCount(); }
+  });
+  pkGrid.addEventListener('change', e => { const tile = e.target.closest('.tile'); setQty(tile, toInt(e.target.value)); });
+  pkGrid.addEventListener('keydown', e => {
+    const tile = e.target.closest('.tile'); if (!tile || (e.ctrlKey && e.key === 'Enter')) return;
+    if (e.target.tagName === 'INPUT'){
+      if (e.key === 'Enter'){
+        e.preventDefault();
+        setQty(tile, toInt(e.target.value));
+        if (pkSearch.value){ pkSearch.value = ''; renderPicker(); }
+        pkSearch.focus();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+        e.preventDefault();
+        setQty(tile, (pk.values.get(tile.dataset.id) || 0) + (e.key === 'ArrowUp' ? 1 : -1));
+        if (pk.values.has(tile.dataset.id)) focusQty(tile);
+      }
+    } else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); selectTile(tile); }
+  });
+  pkSearch.addEventListener('input', renderPicker);
+  pkSearch.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.ctrlKey){
+      e.preventDefault();
+      // physical-keyboard flow: Enter picks the first match and jumps to its quantity
+      const first = pkGrid.querySelector('.tile'); if (first){ selectTile(first); if (!pk.lockQty) focusQty(first); }
+    }
+  });
+  document.querySelectorAll('.sort-toggle button').forEach(b => b.addEventListener('click', () => {
+    state.sortMode = b.dataset.sort; save(); renderPicker(); focusSearch();
+  }));
+  $('#picker').addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter'){ e.preventDefault(); $('#pk-ok').click(); }
+    else if (e.key === 'Escape'){
+      e.preventDefault();
+      if (pkSearch.value){ pkSearch.value = ''; renderPicker(); pkSearch.focus(); }
+      else $('#pk-cancel').click();
+    }
+  });
+  $('#pk-clear').addEventListener('click', () => { pk.values.clear(); renderPicker(); focusSearch(); });
+  const cancelPicker = () => {
+    if (pk.values.size && !confirm('الخروج دون حفظ الاختيار؟')) return;
+    closePicker();
+  };
+  $('#pk-cancel').addEventListener('click', cancelPicker);
+  $('#pk-skip').addEventListener('click', () => { const done = pk.onSkip; closePicker(); done(); });
+  $('#pk-close').addEventListener('click', cancelPicker);
+  // ---------- hand-written drug (not in the fixed list) ----------
+  const pmName = $('#pm-name'), pmQty = $('#pm-qty');
+  function addManual(){
+    const name = pmName.value.trim().replace(/\s+/g, ' ');
+    if (!name){ toast('اكتب اسم العلاج أولاً.'); pmName.focus(); return false; }
+    const qty = toInt(pmQty.value) || 1;
+    // same name already in the list (or typed before) → just select it
+    let d = [...state.drugs.filter(x => !x.adhoc), ...pk.extra].find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!d){ d = { id: uid(), name, form: '', supplies: [], adhoc: true }; pk.extra.push(d); }
+    pk.values.set(d.id, (pk.values.get(d.id) || 0) + qty);
+    pmName.value = ''; pmQty.value = '1';
+    pkSearch.value = '';
+    renderPicker();
+    toast(`✓ أُضيف ${name} × ${pk.values.get(d.id)}`);
+    return true;
+  }
+  $('#pm-add').addEventListener('click', addManual);
+  [pmName, pmQty].forEach(i => i.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.ctrlKey){ e.preventDefault(); if (i === pmName && pmName.value.trim()) { pmQty.focus(); pmQty.select(); } else addManual(); }
+  }));
+  document.querySelectorAll('[data-pm]').forEach(b => b.addEventListener('click', () => {
+    pmQty.value = Math.max(1, (toInt(pmQty.value) || 1) + +b.dataset.pm);
+  }));
+
+  $('#pk-ok').addEventListener('click', () => {
+    // a hand-written name typed but not yet added is added now
+    if (!$('#pk-manual').hidden && pmName.value.trim()) addManual();
+    // apply any quantity typed but not yet committed
+    pkGrid.querySelectorAll('.tile input').forEach(i => { const n = toInt(i.value), id = i.closest('.tile').dataset.id; if (n) pk.values.set(id, n); else pk.values.delete(id); });
+    // hand-written drugs that were chosen join the drug list (removed again once no patient uses them)
+    pk.extra.forEach(d => { if (pk.values.get(d.id) > 0 && !state.drugs.includes(d)) state.drugs.push(d); });
+    const vals = Object.fromEntries(pk.values), done = pk.onOk;
+    closePicker();
+    done(vals);
+  });
+  const medsFrom = vals => sortedDrugs().filter(d => vals[d.id] > 0).map(d => ({ drugId: d.id, qty: vals[d.id] }));
+  function suppliesNote(meds){
+    const map = patientSupplies({ meds });
+    return map.size ? ' — المستلزمات المرافقة: ' + [...map].map(([id, n]) => `${supplyById(id).name} × ${n}`).join('، ') : '';
+  }
+  function editPatientMeds(p){
+    openPicker({
+      title: 'تعديل علاجات المريض',
+      sub: `<b>${esc(p.name)}</b> — رقم الطبلة: <b>${esc(p.chart)}</b>`,
+      items: () => state.drugs.filter(d => !d.adhoc),
+      lockQty: true,
+      manual: true,
+      values: Object.fromEntries(p.meds.map(m => [m.drugId, m.qty])),
+      okText: '✓ حفظ العلاجات',
+      onOk: vals => { p.meds = medsFrom(vals); save(); renderPatients(); toast(`تم حفظ علاجات ${p.name}`); }
+    });
+  }
+
+  $('#patient-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#p-name').value.trim(), chart = normDigits($('#p-chart').value.trim());
+    if (!name || !chart) return setMsg(pfMsg, 'يرجى إدخال الاسم ورقم الطبلة.');
+    const dup = state.patients.find(p => normChart(p.chart) === normChart(chart) && p.id !== editingId);
+    if (dup) return setMsg(pfMsg, `⚠ رقم الطبلة ${chart} مسجل مسبقاً للمريض: ${dup.name}`);
+    if (editingId){
+      const p = patientById(editingId);
+      p.name = name; p.chart = chart;
+      setMsg(pfMsg, 'تم حفظ التعديل.', true);
+      cancelEdit();
+      save();
+      $('#p-name').value = ''; $('#p-chart').value = '';
+      renderPatients();
+      return;
+    }
+    pfMsg.textContent = '';
+    openPicker({
+      title: 'اختيار علاجات المريض',
+      sub: `<b>${esc(name)}</b> — رقم الطبلة: <b>${esc(chart)}</b>`,
+      items: () => state.drugs.filter(d => !d.adhoc),
+      lockQty: true,
+      manual: true,
+      values: {},
+      okText: '✓ إضافة المريض مع العلاجات',
+      onOk: vals => addPatient(medsFrom(vals)),
+      onSkip: () => addPatient([])
+    });
+    function addPatient(meds){
+      if (state.patients.some(p => normChart(p.chart) === normChart(chart))) return setMsg(pfMsg, `⚠ رقم الطبلة ${chart} مسجل مسبقاً.`);
+      state.patients.push({ id: uid(), name, chart, meds });
+      save();
+      setMsg(pfMsg, meds.length
+        ? `✓ تمت إضافة المريض ${name} مع ${meds.length} علاج${suppliesNote(meds)}`
+        : `✓ تمت إضافة المريض ${name} بدون علاجات — يمكنك اختيار علاجاته لاحقاً من بطاقته.`, true);
+      $('#p-name').value = ''; $('#p-chart').value = '';
+      $('#p-name').focus();
+      renderPatients();
+    }
+  });
+  $('#pf-cancel').addEventListener('click', () => { cancelEdit(); $('#p-name').value = ''; $('#p-chart').value = ''; pfMsg.textContent = ''; });
+  function cancelEdit(){
+    editingId = null;
+    $('#pf-title').textContent = 'إضافة مريض جديد';
+    $('#pf-submit span').textContent = 'إضافة';
+    $('#pf-cancel').style.display = 'none';
+  }
+  $('#p-search').addEventListener('input', renderPatients);
+
+  function renderStats(){
+    const kinds = new Set(state.patients.flatMap(p => p.meds.map(m => m.drugId))).size;
+    const units = state.patients.reduce((s, p) => s + p.meds.reduce((a, m) => a + m.qty, 0), 0);
+    let sup = 0; autoSupplies().forEach(v => sup += v);
+    Object.values(state.manual).forEach(v => sup += v || 0);
+    const tile = (bg, color, ic, val, label) => `<div class="stat" style="color:${color}"><span class="badge-ic ${bg}">${ic}</span><div><b style="color:var(--ink)">${val}</b><span>${label}</span></div></div>`;
+    $('#stats').innerHTML =
+      tile('bg-teal', 'var(--teal)', ICON.users, state.patients.length, 'عدد المرضى') +
+      tile('bg-blue', 'var(--blue)', ICON.pill, kinds, 'أصناف العلاجات المطلوبة') +
+      tile('bg-green', 'var(--green)', ICON.layers, units, 'مجموع وحدات العلاج') +
+      tile('bg-amber', 'var(--amber)', ICON.box, sup, 'مجموع المستلزمات');
+  }
+
+  function renderPatients(){
+    renderStats();
+    const q = normChart($('#p-search').value);
+    const list = sortedPatients().filter(p => !q || normChart(p.name).includes(q) || normChart(p.chart).includes(q));
+    const box = $('#patients');
+    if (!state.patients.length){ box.innerHTML = `<div class="card">${emptyBox('لا يوجد مرضى بعد. أضف أول مريض من الأعلى.')}</div>`; return; }
+    if (!list.length){ box.innerHTML = `<div class="card">${emptyBox('لا توجد نتائج مطابقة للبحث.')}</div>`; return; }
+    box.innerHTML = list.map(p => {
+      const sups = patientSupplies(p);
+      return `
+      <div class="patient" data-pid="${p.id}">
+        <div class="patient-head">
+          <span class="avatar" title="رقم الطبلة">${esc(p.chart)}</span>
+          <div class="grow"><div class="name">${esc(p.name)}</div><div class="sub">رقم الطبلة: ${esc(p.chart)} · ${p.meds.length} علاج</div></div>
+          <button class="btn ghost sm icon" data-act="edit-p" title="تعديل">${ICON.edit}</button>
+          <button class="btn danger sm icon" data-act="del-p" title="حذف">${ICON.trash}</button>
+        </div>
+        <div class="patient-body">
+          ${p.meds.length ? `<table class="meds"><thead><tr><th>العلاج</th><th style="text-align:center">العدد</th><th></th></tr></thead><tbody>
+            ${p.meds.map(m => { const d = drugById(m.drugId); return `<tr>
+              <td>${d ? `<b>${esc(d.name)}</b>${d.adhoc ? '<span class="tag-manual">✍ يدوي</span>' : ''}${d.form ? ` <small style="color:var(--muted)"><bdi>${esc(d.form)}</bdi></small>` : ''}` : '—'}</td>
+              <td class="q"><b>${m.qty}</b></td>
+              <td style="text-align:left;width:40px"><button class="btn danger sm icon" data-act="del-m" data-did="${m.drugId}" title="حذف">${ICON.trash}</button></td>
+            </tr>`; }).join('')}
+          </tbody></table>` : `<div style="color:#9a3412;background:#fff7ed;border:1px dashed #fdba74;border-radius:9px;font-size:13px;padding:9px 12px;margin:10px 0">⏳ بانتظار تحديد العلاجات</div>`}
+          ${sups.size ? `<div style="margin-bottom:10px;font-size:12px;color:var(--muted)">المستلزمات المرافقة: ${[...sups].map(([id, n]) => `<span class="chip"><bdi>${esc(supplyById(id).name)}</bdi> × ${n}</span>`).join('')}</div>` : ''}
+          <button class="btn green" data-act="meds" style="width:100%;justify-content:center">${ICON.pill}${p.meds.length ? 'تعديل / إضافة علاجات' : 'اختيار العلاجات'}</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  $('#patients').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const p = patientById(btn.closest('.patient').dataset.pid);
+    if (btn.dataset.act === 'meds') editPatientMeds(p);
+    else if (btn.dataset.act === 'edit-p'){
+      editingId = p.id;
+      $('#p-name').value = p.name; $('#p-chart').value = p.chart;
+      $('#pf-title').textContent = 'تعديل بيانات المريض';
+      $('#pf-submit span').textContent = 'حفظ التعديل';
+      $('#pf-cancel').style.display = '';
+      pfMsg.textContent = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('#p-name').focus();
+    } else if (btn.dataset.act === 'del-p'){
+      if (!confirm(`حذف المريض ${p.name} (طبلة ${p.chart}) وجميع علاجاته؟`)) return;
+      state.patients = state.patients.filter(x => x !== p);
+      if (editingId === p.id) cancelEdit();
+      save(); renderPatients();
+    } else if (btn.dataset.act === 'del-m'){
+      p.meds = p.meds.filter(m => m.drugId !== btn.dataset.did);
+      save(); renderPatients();
+    }
+  });
+
+  // ---------- 2. form grid ----------
+  const perPageIn = $('#per-page');
+  perPageIn.value = state.perPage;
+  perPageIn.addEventListener('change', () => { state.perPage = Math.min(50, Math.max(3, toInt(perPageIn.value) || 25)); perPageIn.value = state.perPage; save(); renderFormPrint(); });
+  const rowsPageIn = $('#rows-page');
+  rowsPageIn.value = state.rowsPerPage;
+  rowsPageIn.addEventListener('change', () => { state.rowsPerPage = Math.min(50, Math.max(3, toInt(rowsPageIn.value) || 30)); rowsPageIn.value = state.rowsPerPage; save(); renderFormPrint(); });
+
+  function gridDrugs(){
+    if ($('#show-all').checked) return sortedDrugs();
+    const used = new Set(state.patients.flatMap(p => p.meds.map(m => m.drugId)));
+    return sortedDrugs().filter(d => used.has(d.id));
+  }
+  // drugs may contain null = an empty filler column (print only, keeps every sheet at the same column count)
+  function gridTable(pts, drugs, editable, start = 0, showTotal = true){
+    const colW = editable ? '' : ` style="width:${(100 / drugs.length).toFixed(3)}%"`; // print: all drug columns equal
+    return `<table class="grid${editable ? '' : ' fixed-cols'}">
+      <thead><tr>
+        <th class="s1">ت</th><th class="s2">اسم المريض</th><th class="s3">رقم الطبلة</th>
+        ${drugs.map(d => d
+          ? `<th class="v"${colW}><span class="vt">${esc(d.name)}${d.form ? `<small><bdi>${esc(d.form)}</bdi></small>` : ''}</span></th>`
+          : `<th class="v"${colW}></th>`).join('')}
+      </tr></thead>
+      <tbody>${pts.map((p, i) => `<tr>
+        <td class="s1">${start + i + 1}</td><td class="s2 pname">${esc(p.name)}</td><td class="s3 chart">${esc(p.chart)}</td>
+        ${drugs.map(d => { if (!d) return '<td></td>';
+          const m = p.meds.find(x => x.drugId === d.id);
+          return editable
+            ? `<td class="cell${m ? ' has' : ''}" data-pid="${p.id}" data-did="${d.id}"><input type="text" inputmode="numeric" value="${m ? m.qty : ''}"></td>`
+            : `<td class="q">${m ? m.qty : ''}</td>`; }).join('')}
+      </tr>`).join('')}</tbody>
+      ${showTotal ? `<tfoot><tr><td class="s1"></td><td class="s2" style="text-align:right">المجموع</td><td class="s3"></td>${drugs.map(d => d ? `<td data-total="${d.id}">${totalFor(d.id) || ''}</td>` : '<td></td>').join('')}</tr></tfoot>` : ''}
+    </table>`;
+  }
+  const wardName = () => (state.ward || '').trim();
+  const formTitle = () => wardName() ? `استمارة طلبية الأدوية في ردهة ${esc(wardName())}` : 'استمارة طلبية الأدوية';
+  function renderForm(){
+    const drugs = gridDrugs(), pts = sortedPatients(), box = $('#form-screen');
+    let body;
+    if (!pts.length) body = emptyBox('لا يوجد مرضى. أضف المرضى من صفحة "إدخال المرضى".');
+    else if (!drugs.length) body = emptyBox('لم يُحدَّد أي علاج للمرضى بعد. فعّل "إظهار كل العلاجات" للإدخال المباشر في الجدول.');
+    else body = `<div class="grid-wrap">${gridTable(pts, drugs, true)}</div>`;
+    box.innerHTML = sheetHead(formTitle()) + body + SIGNS;
+    renderFormPrint();
+  }
+  // printed version: split into A4 sheets by patients (rows) and by drugs (columns).
+  // every sheet repeats the header, the patient number/name/chart columns and the signatures,
+  // so a patient whose drugs continue on another sheet appears there again with those drugs.
+  const chunk = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
+  function renderFormPrint(){
+    const drugs = gridDrugs(), pts = sortedPatients();
+    if (!pts.length || !drugs.length){ $('#form-print').innerHTML = `<div class="page">${sheetHead(formTitle())}${SIGNS}</div>`; return; }
+    const rowChunks = chunk(pts, state.rowsPerPage);
+    // every sheet gets exactly perPage drug columns; the last sheet is padded with empty columns
+    const colChunks = chunk(drugs, state.perPage).map(c => c.concat(Array(state.perPage - c.length).fill(null)));
+    const total = rowChunks.length * colChunks.length;
+    let html = '', page = 0;
+    rowChunks.forEach((rows, ri) => colChunks.forEach(cols => {
+      page++;
+      html += `<div class="page">
+        ${sheetHead(formTitle(), total > 1 ? `<div>الصفحة: <b>${page} / ${total}</b></div>` : '')}
+        ${gridTable(rows, cols, false, ri * state.rowsPerPage, ri === rowChunks.length - 1)}${SIGNS}</div>`;
+    }));
+    $('#form-print').innerHTML = html;
+  }
+  $('#show-all').addEventListener('change', renderForm);
+  $('#form-screen').addEventListener('change', e => {
+    const td = e.target.closest('td.cell'); if (!td) return;
+    const p = patientById(td.dataset.pid), drugId = td.dataset.did, qty = toInt(e.target.value);
+    const m = p.meds.find(x => x.drugId === drugId);
+    if (qty){ if (m) m.qty = qty; else p.meds.push({ drugId, qty }); }
+    else p.meds = p.meds.filter(x => x.drugId !== drugId);
+    e.target.value = qty || '';
+    td.classList.toggle('has', !!qty);
+    const t = document.querySelector(`#form-screen [data-total="${drugId}"]`); if (t) t.textContent = totalFor(drugId) || '';
+    save();
+    // a hand-written drug that no patient uses any more was removed: redraw the table without its column
+    if (!drugById(drugId)) renderForm(); else renderFormPrint();
+  });
+
+  $('#reset-qty').addEventListener('click', () => {
+    if (!confirm('بدء طلبية جديدة: سيتم حذف جميع العلاجات والكميات والمستلزمات اليدوية مع الإبقاء على أسماء المرضى. متابعة؟')) return;
+    state.patients.forEach(p => p.meds = []); state.manual = {}; save(); renderAll(); toast('تم بدء طلبية جديدة.');
+  });
+  $('#reset-all').addEventListener('click', () => {
+    if (!confirm('سيتم حذف جميع المرضى وعلاجاتهم نهائياً. متابعة؟')) return;
+    state.patients = []; state.manual = {}; save(); renderAll();
+  });
+
+  // ---------- 3. summary ----------
+  function renderSummary(){
+    const rows = sortedDrugs().map(d => ({ d, n: totalFor(d.id) })).filter(r => r.n > 0);
+    const auto = autoSupplies();
+    const sups = sortedSupplies().map(s => {
+      const a = auto.get(s.id) || 0, m = state.manual[s.id] || 0;
+      return { s, a, m, t: a + m };
+    }).filter(r => r.t > 0);
+    let html = sheetHead(formTitle() + ' — المجموع الكلي', `<div>عدد المرضى: <b>${state.patients.length}</b></div>`);
+    // drugs and supplies in ONE table: drugs first, then the supplies that have a quantity
+    const all = [
+      ...rows.map(r => ({ name: r.d.name, n: r.n, note: '' })),
+      ...sups.map(r => ({ name: r.s.name, n: r.t, note: r.a ? `(${r.a} مع العلاجات${r.m ? ` + ${r.m} يدوي` : ''})` : '' }))
+    ];
+    html += `<div class="sec-title no-print">العلاجات والمستلزمات
+      <button type="button" class="btn sm amber" data-act="pick-sup" style="margin-inline-start:auto">${ICON.box}${Object.keys(state.manual).length ? 'تعديل المستلزمات' : 'إضافة مستلزمات للطلبية'}</button></div>`;
+    html += all.length ? `<table class="sum">
+      <thead><tr><th style="width:40px">ت</th><th>اسم العلاج / المستلزم</th><th style="width:100px">العدد رقماً</th><th>العدد كتابةً</th></tr></thead>
+      <tbody>${all.map((r, i) => `<tr>
+        <td class="c">${i + 1}</td>
+        <td><b>${esc(r.name)}</b>${r.note ? ` <small class="no-print" style="color:var(--muted)">${r.note}</small>` : ''}</td>
+        <td class="num">${r.n}</td><td>${wordsOnly(r.n)}</td>
+      </tr>`).join('')}</tbody></table>` : emptyBox('لا توجد علاجات أو مستلزمات مطلوبة بعد.');
+    html += SIGNS;
+    $('#summary').innerHTML = html;
+  }
+  function pickSupplies(){
+    openPicker({
+      title: 'مستلزمات الطلبية',
+      sub: 'اكتب العدد أمام المستلزمات المطلوبة فقط. أي مستلزم بدون عدد لن يُضاف.',
+      items: () => [...state.supplies],
+      values: state.manual,
+      okText: '✓ إضافة إلى الطلبية الكلية',
+      onOk: vals => { state.manual = vals; save(); renderSummary(); toast('تم تحديث المستلزمات في الطلبية الكلية.'); }
+    });
+  }
+  $('#summary').addEventListener('click', e => { if (e.target.closest('[data-act="pick-sup"]')) pickSupplies(); });
+  $('#pick-sup-top').addEventListener('click', pickSupplies);
+
+  // ---------- 4. drugs & supplies ----------
+  const dfMsg = $('#df-msg'), sfMsg = $('#sf-msg');
+  $('#drug-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#d-name').value.trim().replace(/\s+/g, ' ');
+    if (!name) return;
+    const same = state.drugs.find(d => d.name.toLowerCase() === name.toLowerCase());
+    if (same && !same.adhoc) return setMsg(dfMsg, 'هذا العلاج موجود مسبقاً في القائمة.');
+    if (same) same.adhoc = false; // a hand-written drug becomes a permanent one
+    else state.drugs.push({ id: uid(), name, form: '', supplies: [] });
+    save(); e.target.reset(); $('#d-name').focus();
+    setMsg(dfMsg, `✓ تمت إضافة ${name}.`, true);
+    renderDrugs();
+  });
+  $('#supply-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#s-name').value.trim(); if (!name) return;
+    if (state.supplies.some(s => s.name.toLowerCase() === name.toLowerCase())) return setMsg(sfMsg, 'هذا المستلزم موجود مسبقاً.');
+    state.supplies.push({ id: uid(), name });
+    save(); e.target.reset(); $('#s-name').focus();
+    setMsg(sfMsg, `✓ تمت إضافة ${name}.`, true);
+    renderDrugs();
+  });
+
+  function renderDrugs(){
+    const fixed = sortedDrugs().filter(d => !d.adhoc);
+    $('#d-count').textContent = fixed.length;
+    $('#s-count').textContent = state.supplies.length;
+    const supOpts = '<option value="">ربط مستلزم…</option>' + state.supplies.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    $('#drugs').innerHTML = fixed.length ? fixed.map((d, i) => `
+      <div class="drug-item" data-did="${d.id}">
+        <div class="top">
+          <span class="num">${i + 1}</span>
+          <div class="grow"><span class="nm">${esc(d.name)}</span>${d.form ? `<span class="fm"><bdi>${esc(d.form)}</bdi></span>` : ''}</div>
+          <button class="btn ghost sm icon" data-act="edit-d" title="تعديل">${ICON.edit}</button>
+          <button class="btn danger sm icon" data-act="del-d" title="حذف">${ICON.trash}</button>
+        </div>
+        <div class="links">
+          <span>المستلزمات المرافقة:</span>
+          ${d.supplies.filter(l => supplyById(l.supplyId)).map(l => `<span class="chip"><bdi>${esc(supplyById(l.supplyId).name)}</bdi> × ${l.per}<button data-act="unlink" data-sid="${l.supplyId}" title="إزالة">✕</button></span>`).join('') || '<span>لا يوجد</span>'}
+          <form class="link-form">
+            <select>${supOpts}</select>
+            <input type="text" inputmode="numeric" value="1" title="العدد لكل وحدة علاج">
+            <button class="btn sm amber" type="submit">${ICON.plus}</button>
+          </form>
+        </div>
+      </div>`).join('') : emptyBox('القائمة فارغة.');
+
+    $('#supplies').innerHTML = state.supplies.length ? sortedSupplies().map(s => `
+      <div class="sup-item" data-sid="${s.id}">
+        <span class="dot"></span><span class="grow">${esc(s.name)}</span>
+        <button class="btn ghost sm icon" data-act="edit-s" title="تعديل">${ICON.edit}</button>
+        <button class="btn danger sm icon" data-act="del-s" title="حذف">${ICON.trash}</button>
+      </div>`).join('') : emptyBox('لا توجد مستلزمات.');
+  }
+
+  $('#drugs').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = drugById(e.target.closest('.drug-item').dataset.did);
+    const sid = e.target.querySelector('select').value, per = toInt(e.target.querySelector('input').value) || 1;
+    if (!sid) return toast('اختر المستلزم أولاً.');
+    const l = d.supplies.find(x => x.supplyId === sid);
+    if (l) l.per = per; else d.supplies.push({ supplyId: sid, per });
+    save(); renderDrugs();
+    toast(`كلما طُلب ${d.name} سيُضاف معه ${supplyById(sid).name} × ${per}`);
+  });
+  $('#drugs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const d = drugById(btn.closest('.drug-item').dataset.did);
+    if (btn.dataset.act === 'unlink'){
+      d.supplies = d.supplies.filter(l => l.supplyId !== btn.dataset.sid);
+    } else if (btn.dataset.act === 'del-d'){
+      const uses = state.patients.filter(p => p.meds.some(m => m.drugId === d.id)).length;
+      const warn = uses ? `\nتنبيه: هذا العلاج محدد لـ ${uses} مريض وسيُحذف من علاجاتهم.` : '';
+      if (!confirm(`حذف ${d.name} من القائمة؟${warn}`)) return;
+      state.drugs = state.drugs.filter(x => x !== d);
+      state.patients.forEach(p => p.meds = p.meds.filter(m => m.drugId !== d.id));
+    } else if (btn.dataset.act === 'edit-d'){
+      const name = prompt('اسم العلاج:', d.name); if (name === null || !name.trim()) return;
+      d.name = name.trim().replace(/\s+/g, ' ');
+    } else return;
+    save(); renderDrugs();
+  });
+  $('#supplies').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const s = supplyById(btn.closest('.sup-item').dataset.sid);
+    if (btn.dataset.act === 'del-s'){
+      if (!confirm(`حذف ${s.name}؟ سيُزال من العلاجات المرتبطة به ومن الطلبية.`)) return;
+      state.supplies = state.supplies.filter(x => x !== s);
+      state.drugs.forEach(d => d.supplies = d.supplies.filter(l => l.supplyId !== s.id));
+      delete state.manual[s.id];
+    } else {
+      const name = prompt('اسم المستلزم:', s.name); if (name === null || !name.trim()) return;
+      s.name = name.trim();
+    }
+    save(); renderDrugs();
+  });
+
+  // ---------- backup ----------
+  $('#export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ward-order-backup-${dateIn.value || 'data'}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('#import-btn').addEventListener('click', () => $('#import').click());
+  $('#import').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const s = JSON.parse(r.result);
+        if (!Array.isArray(s.drugs) || !Array.isArray(s.patients)) throw 0;
+        if (!confirm('سيتم استبدال البيانات الحالية بالبيانات الموجودة في الملف. متابعة؟')) return;
+        state = migrate(s); perPageIn.value = state.perPage; save(); renderAll(); toast('تم الاستيراد بنجاح.');
+      }catch(err){ alert('الملف غير صالح.'); }
+      e.target.value = '';
+    };
+    r.readAsText(file);
+  });
+
+  // ---------- print / PDF ----------
+  document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => {
+    const which = b.dataset.print, pdf = !!b.dataset.pdf;
+    $('#page-style').textContent = `@page { size: A4 ${which === 'form' ? 'landscape' : 'portrait'}; margin: 0; }`;
+    renderForm(); renderFormPrint(); renderSummary();
+    const oldTitle = document.title;
+    // the document title becomes the suggested PDF file name
+    document.title = [which === 'form' ? 'استمارة-طلبية' : 'الطلبية-الكلية', wardName(), dateIn.value, shiftSel.value].filter(Boolean).join('-').replace(/\s+/g, '-');
+    if (pdf) toast('في نافذة الطباعة اختر الوجهة: "حفظ بتنسيق PDF" (Save as PDF) ثم اضغط حفظ', 6000);
+    setTimeout(() => { window.print(); document.title = oldTitle; }, pdf ? 700 : 50);
+  }));
+
+  function renderAll(){ renderPatients(); renderForm(); renderSummary(); renderDrugs(); }
+  renderAll();
+
+  // ---------- remove the "Powered by Netlify" badge added by the host ----------
+  // it is inserted after the page loads, sits over the bottom tab bar on phones and blocks taps
+  const OWN = new Set(['app-bar', 'toast', 'picker']);
+  function hideHostBadge(){
+    [...document.body.children].forEach(el => {
+      if (el.tagName === 'SCRIPT' || el.tagName === 'MAIN' || OWN.has(el.id) || el.classList.contains('app-bar')) return;
+      const txt = (el.textContent || '') + ' ' + (el.getAttribute('href') || '') + ' ' + el.id + ' ' + el.className + ' ' + el.tagName;
+      const linkInside = el.querySelector && el.querySelector('a[href*="netlify"], iframe[src*="netlify"]');
+      if (/netlify/i.test(txt) || linkInside || (el.tagName === 'IFRAME' && /netlify/i.test(el.src || ''))){
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
+      }
+    });
+  }
+  hideHostBadge();
+  window.addEventListener('load', hideHostBadge);
+  new MutationObserver(hideHostBadge).observe(document.body, { childList: true });
+})();
+</script>
+</body>
+</html>
